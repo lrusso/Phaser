@@ -22685,7 +22685,7 @@ var Phaser = Phaser || {
     * @constant
     * @type {string}
     */
-    VERSION: '2.4.4-LRusso-1.1',
+    VERSION: '2.4.4-LRusso-1.2',
 
     /**
     * An array of Phaser game instances.
@@ -38384,6 +38384,26 @@ Phaser.Pointer.prototype = {
                     this.targetObject._pointerOverHandler(this);
                 }
             }
+        }
+
+        //  After a click an object can be left marked as being under the pointer when it no longer is,
+        //  and then the hand cursor is not shown again, so tell those objects that we've left them
+        var currentNode = this.game.input.interactiveItems.first;
+
+        while (currentNode)
+        {
+            if (currentNode !== this.targetObject && currentNode._pointerData[this.id].isOver)
+            {
+                currentNode._pointerOutHandler(this);
+            }
+
+            currentNode = this.game.input.interactiveItems.next;
+        }
+
+        if (this.targetObject && this.targetObject.useHandCursor)
+        {
+            this.game.canvas.style.cursor = "pointer";
+            this.targetObject._setHandCursor = true;
         }
 
         return (this.targetObject !== null);
